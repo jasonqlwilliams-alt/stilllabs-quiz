@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Still Labs | Adaptive Learning System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0D9488;
+            --primary-light: #14B8A6;
+            --primary-dark: #0F766E;
+            --accent: #F59E0B;
+            --accent-light: #FBBF24;
+            --bg-dark: #0A0F1C;
+            --bg-card: #111827;
+            --bg-card-hover: #1F2937;
+            --text-primary: #F9FAFB;
+            --text-secondary: #9CA3AF;
+            --text-muted: #6B7280;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --border: rgba(255,255,255,0.08);
+            --glow: rgba(13, 148, 136, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Animated background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(13, 148, 136, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(245, 158, 11, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(17, 24, 39, 0.8) 0%, transparent 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+            border-radius: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--text-primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Progress bar */
+        .progress-container {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .progress-title {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-stats {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-value.correct { color: var(--success); }
+        .stat-value.incorrect { color: var(--error); }
+        .stat-value.score { color: var(--accent); }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        /* Difficulty indicator */
+        .difficulty-indicator {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            margin-left: auto;
+        }
+
+        .difficulty-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .difficulty-dot.active {
+            background: var(--primary-light);
+            box-shadow: 0 0 10px var(--glow);
+        }
+
+        .difficulty-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-left: 0.5rem;
+        }
+
+        /* Question card */
+        .question-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .question-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .meta-tag {
+            font-size: 0.7rem;
+            padding: 0.4rem 0.8rem;
+            background: rgba(13, 148, 136, 0.15);
+            color: var(--primary-light);
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .meta-tag.category {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent);
+        }
+
+        .question-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+
+        /* Answer options */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.25rem 1.5rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover:not(.disabled) {
+            background: rgba(255,255,255,0.06);
+            border-color: var(--primary);
+            transform: translateX(8px);
+        }
+
+        .option.selected {
+            background: rgba(13, 148, 136, 0.15);
+            border-color: var(--primary);
+        }
+
+        .option.correct {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--success);
+        }
+
+        .option.incorrect {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: var(--error);
+        }
+
+        .option.disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-letter {
+            background: var(--primary);
+        }
+
+        .option.correct .option-letter {
+            background: var(--success);
+        }
+
+        .option.incorrect .option-letter {
+            background: var(--error);
+        }
+
+        .option-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            padding-top: 4px;
+        }
+
+        /* Feedback section */
+        .feedback {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .feedback.incorrect {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .feedback-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .feedback.correct .feedback-icon {
+            background: var(--success);
+        }
+
+        .feedback.incorrect .feedback-icon {
+            background: var(--error);
+        }
+
+        .feedback-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .feedback.correct .feedback-title { color: var(--success); }
+        .feedback.incorrect .feedback-title { color: var(--error); }
+
+        .feedback-explanation {
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .feedback-explanation strong {
+            color: var(--text-primary);
+        }
+
+        /* Navigation buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: 0 4px 20px var(--glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--glow);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+        }
+
+        /* Setup screen */
+        .setup-screen {
+            max-width: 600px;
+            margin: 4rem auto;
+            text-align: center;
+        }
+
+        .setup-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .setup-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+        }
+
+        .api-input-group {
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+
+        .api-label {
+            display: block;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .api-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .api-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .api-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .status-dot.connected {
+            background: var(--success);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .status-dot.error {
+            background: var(--error);
+        }
+
+        /* Results screen */
+        .results-screen {
+            max-width: 700px;
+            margin: 3rem auto;
+            text-align: center;
+        }
+
+        .results-header {
+            margin-bottom: 3rem;
+        }
+
+        .results-score {
+            font-size: 5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .results-label {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .results-breakdown {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .breakdown-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .breakdown-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .breakdown-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.5rem;
+        }
+
+        /* Gap analysis */
+        .gap-analysis {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: left;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .gap-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .gap-title::before {
+            content: '⚠️';
+        }
+
+        .gap-item {
+            padding: 1rem;
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 3px solid var(--warning);
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1rem;
+        }
+
+        .gap-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .gap-topic {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .gap-suggestion {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Assignments section */
+        .assignments {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: left;
+            border: 1px solid var(--border);
+        }
+
+        .assignments-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .assignments-title::before {
+            content: '📋';
+        }
+
+        .assignment-item {
+            padding: 1.25rem;
+            background: rgba(13, 148, 136, 0.1);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .assignment-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .assignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .assignment-name {
+            font-weight: 600;
+        }
+
+        .assignment-difficulty {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.6rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .assignment-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hidden utility */
+        .hidden {
+            display: none !important;
+        }
+
+        /* ClickUp sync indicator */
+        .sync-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding: 0.4rem 0.8rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 6px;
+        }
+
+        .sync-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Demo mode banner */
+        .demo-banner {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(13, 148, 136, 0.2));
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .demo-banner-icon {
+            font-size: 1.5rem;
+        }
+
+        .demo-banner-text {
+            flex: 1;
+        }
+
+        .demo-banner-title {
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .demo-banner-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .progress-stats {
+                gap: 1rem;
+            }
+            
+            .question-card {
+                padding: 1.5rem;
+            }
+            
+            .question-text {
+                font-size: 1.15rem;
+            }
+            
+            .results-breakdown {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="container">
+        <!-- Setup Screen -->
+        <div id="setupScreen" class="setup-screen">
+            <div class="logo-icon" style="margin: 0 auto 1.5rem; width: 64px; height: 64px; font-size: 1.5rem;">SL</div>
+            <h1 class="setup-title">Still Labs Learning</h1>
+            <p class="setup-subtitle">Adaptive quiz system for Natural Preservatives Study</p>
+            
+            <button class="btn btn-primary" id="startQuizBtn" style="width: 100%; margin-top: 2rem;">
+                Start Quiz
+            </button>
+            
+            <p style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted);">
+                35 questions covering microbiology, shelf life, natural preservatives,<br>
+                study design, food science, and laboratory techniques.
+            </p>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quizScreen" class="hidden">
+            <header class="header">
+                <div class="logo">
+                    <div class="logo-icon">SL</div>
+                    <div>
+                        <div class="logo-text">Still Labs</div>
+                        <div class="logo-subtitle">Adaptive Learning</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="demo-banner" id="demoBanner">
+                <div class="demo-banner-icon">🧪</div>
+                <div class="demo-banner-text">
+                    <div class="demo-banner-title">Training Mode Active</div>
+                    <div class="demo-banner-subtitle">Natural Preservatives Study – Smoothies & Juices</div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span class="progress-title">Progress</span>
+                    <div class="progress-stats">
+                        <div class="stat">
+                            <div class="stat-value correct" id="correctCount">0</div>
+                            <div class="stat-label">Correct</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value incorrect" id="incorrectCount">0</div>
+                            <div class="stat-label">Incorrect</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value score" id="currentScore">0%</div>
+                            <div class="stat-label">Score</div>
+                        </div>
+                    </div>
+                    <div class="difficulty-indicator">
+                        <div class="difficulty-dot" id="diff1"></div>
+                        <div class="difficulty-dot" id="diff2"></div>
+                        <div class="difficulty-dot" id="diff3"></div>
+                        <div class="difficulty-dot" id="diff4"></div>
+                        <div class="difficulty-dot" id="diff5"></div>
+                        <span class="difficulty-label" id="diffLabel">Moderate</span>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="question-card" id="questionCard">
+                <div class="question-meta">
+                    <span class="meta-tag" id="questionDifficulty">Intermediate</span>
+                    <span class="meta-tag category" id="questionCategory">Food Science</span>
+                </div>
+                <div class="question-number" id="questionNumber">Question 1 of 30</div>
+                <h2 class="question-text" id="questionText">Loading question...</h2>
+                
+                <div class="options-container" id="optionsContainer">
+                    <!-- Options will be inserted here -->
+                </div>
+
+                <div class="feedback" id="feedback">
+                    <div class="feedback-header">
+                        <div class="feedback-icon" id="feedbackIcon">✓</div>
+                        <div class="feedback-title" id="feedbackTitle">Correct!</div>
+                    </div>
+                    <div class="feedback-explanation" id="feedbackExplanation"></div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" id="skipBtn">Skip Question</button>
+                <button class="btn btn-primary" id="nextBtn" disabled>Next Question</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="hidden">
+            <div class="results-screen">
+                <div class="results-header">
+                    <div class="results-score" id="finalScore">85%</div>
+                    <div class="results-label">Final Score</div>
+                </div>
+
+                <div class="results-breakdown">
+                    <div class="breakdown-card">
+                        <div class="breakdown-value" id="totalCorrect" style="color: var(--success)">25</div>
+                        <div class="breakdown-label">Correct Answers</div>
+                    </div>
+                    <div class="breakdown-card">
+                        <div class="breakdown-value" id="totalIncorrect" style="color: var(--error)">5</div>
+                        <div class="breakdown-label">Incorrect Answers</div>
+                    </div>
+                    <div class="breakdown-card">
+                        <div class="breakdown-value" id="avgDifficulty" style="color: var(--accent)">3.2</div>
+                        <div class="breakdown-label">Avg Difficulty</div>
+                    </div>
+                </div>
+
+                <div class="gap-analysis" id="gapAnalysis">
+                    <h3 class="gap-title">Knowledge Gaps Detected</h3>
+                    <div id="gapsList"></div>
+                </div>
+
+                <div class="assignments" id="assignmentsSection">
+                    <h3 class="assignments-title">Recommended Assignments</h3>
+                    <div id="assignmentsList"></div>
+                </div>
+
+                <button class="btn btn-primary" id="retakeBtn" style="width: 100%; margin-top: 2rem;">
+                    Retake Quiz with New Questions
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // STILL LABS ADAPTIVE QUIZ - QUESTION DATABASE
+        // Question database for Still Labs Natural Preservatives Study
+        // ==========================================
+
+        const questionDatabase = [
+            // === CATEGORY: Microbiology & Preservation (Operations: Order Microbes) ===
+            {
+                id: 1,
+                category: "Microbiology",
+                difficulty: 1,
+                relatedTask: "Order Microbes (Preservative Study)",
+                question: "What is the primary purpose of using microbes in a preservative efficacy study?",
+                options: [
+                    "To enhance the flavor of the product",
+                    "To challenge the preservative system and test its antimicrobial effectiveness",
+                    "To increase the nutritional value",
+                    "To reduce production costs"
+                ],
+                correct: 1,
+                explanation: "Microbes are intentionally introduced in preservative studies to <strong>challenge test</strong> the product. By exposing the formulation to known concentrations of bacteria, yeasts, and molds, researchers can determine if the preservative system effectively prevents microbial growth over time.",
+                tags: ["microbiology", "preservatives", "study-design"]
+            },
+            {
+                id: 2,
+                category: "Microbiology",
+                difficulty: 2,
+                relatedTask: "Order Microbes (Preservative Study)",
+                question: "Which type of microorganism is MOST commonly used to test preservative efficacy in acidic beverages like smoothies?",
+                options: [
+                    "Clostridium botulinum",
+                    "Yeasts and molds (e.g., Zygosaccharomyces, Aspergillus)",
+                    "Thermophilic bacteria",
+                    "Nitrogen-fixing bacteria"
+                ],
+                correct: 1,
+                explanation: "Acidic beverages primarily support the growth of <strong>yeasts and molds</strong> rather than most bacteria. Species like <strong>Zygosaccharomyces bailii</strong> are particularly relevant as they're acid-tolerant and commonly cause spoilage in juices and smoothies.",
+                tags: ["microbiology", "yeasts", "spoilage"]
+            },
+            {
+                id: 3,
+                category: "Microbiology",
+                difficulty: 3,
+                relatedTask: "Order Microbes (Preservative Study)",
+                question: "According to USP <51> preservative efficacy testing, what is the required log reduction for bacteria at day 14?",
+                options: [
+                    "0.5 log reduction",
+                    "1.0 log reduction", 
+                    "2.0 log reduction",
+                    "3.0 log reduction"
+                ],
+                correct: 2,
+                explanation: "USP <51> standards for Category 2 products require a <strong>2.0 log reduction (99% kill)</strong> for bacteria by day 14. This ensures the preservative system provides adequate protection against bacterial contamination during the product's shelf life.",
+                tags: ["microbiology", "regulations", "USP"]
+            },
+            {
+                id: 4,
+                category: "Microbiology",
+                difficulty: 4,
+                relatedTask: "Order Microbes (Preservative Study)",
+                question: "When ordering challenge microorganisms for a preservative study, why is it critical to use ATCC-certified strains?",
+                options: [
+                    "They are cheaper than other sources",
+                    "They provide standardized, characterized organisms for reproducible results",
+                    "They grow faster than wild strains",
+                    "They are required for organic certification"
+                ],
+                correct: 1,
+                explanation: "<strong>ATCC (American Type Culture Collection) certified strains</strong> are standardized reference cultures with known characteristics. Using these ensures reproducibility across studies, allows comparison with published literature, and satisfies regulatory requirements for validated testing.",
+                tags: ["microbiology", "quality-control", "standards"]
+            },
+
+            // === CATEGORY: Shelf Life & Spoilage (Research: Market Standards) ===
+            {
+                id: 5,
+                category: "Shelf Life",
+                difficulty: 1,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "What is the typical refrigerated shelf life for a commercially preserved cold-pressed juice?",
+                options: [
+                    "2-3 days",
+                    "7-14 days",
+                    "30-45 days",
+                    "6-12 months"
+                ],
+                correct: 2,
+                explanation: "Most commercially preserved cold-pressed juices achieve <strong>30-45 days</strong> refrigerated shelf life through a combination of High Pressure Processing (HPP), natural preservatives, and careful formulation. Without preservation, shelf life drops to just 3-5 days.",
+                tags: ["shelf-life", "cold-pressed", "refrigeration"]
+            },
+            {
+                id: 6,
+                category: "Shelf Life",
+                difficulty: 2,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "What is the PRIMARY mechanism of spoilage in opened smoothie products?",
+                options: [
+                    "Chemical oxidation only",
+                    "Microbial contamination from air and handling",
+                    "Protein denaturation",
+                    "Vitamin degradation"
+                ],
+                correct: 1,
+                explanation: "Once opened, <strong>microbial contamination</strong> becomes the primary spoilage mechanism. Exposure to air introduces yeasts, molds, and bacteria, while handling introduces additional microorganisms. This is why preservative systems must remain active after opening.",
+                tags: ["spoilage", "microbiology", "post-opening"]
+            },
+            {
+                id: 7,
+                category: "Shelf Life",
+                difficulty: 3,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "Which factor has the GREATEST impact on the shelf life of a smoothie product?",
+                options: [
+                    "Container color",
+                    "Water activity (aw) combined with pH",
+                    "Ingredient price",
+                    "Blending speed during production"
+                ],
+                correct: 1,
+                explanation: "<strong>Water activity (aw) and pH</strong> are the two most critical intrinsic factors affecting shelf life. Low pH (<4.6) inhibits pathogenic bacteria, while reduced water activity limits microbial growth. These factors work synergistically with preservatives.",
+                tags: ["shelf-life", "water-activity", "pH"]
+            },
+            {
+                id: 8,
+                category: "Shelf Life",
+                difficulty: 4,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "At what temperature range do most spoilage organisms in refrigerated beverages exhibit optimal growth?",
+                options: [
+                    "-5°C to 0°C",
+                    "4°C to 10°C",
+                    "20°C to 37°C",
+                    "50°C to 60°C"
+                ],
+                correct: 2,
+                explanation: "Most mesophilic spoilage organisms grow optimally at <strong>20-37°C</strong>. However, psychrotrophic organisms can still grow slowly at refrigeration temperatures (4°C). This is why proper cold chain maintenance is critical—temperature abuse accelerates spoilage exponentially.",
+                tags: ["shelf-life", "temperature", "cold-chain"]
+            },
+
+            // === CATEGORY: Natural Preservatives (Strategy: Study Design) ===
+            {
+                id: 9,
+                category: "Natural Preservatives",
+                difficulty: 1,
+                relatedTask: "Study Design & Pricing",
+                question: "What are Natural Deep Eutectic Solvents (NaDES) primarily composed of?",
+                options: [
+                    "Synthetic polymers and alcohols",
+                    "Natural compounds like organic acids, sugars, and amino acids",
+                    "Petroleum-based chemicals",
+                    "Genetically modified organisms"
+                ],
+                correct: 1,
+                explanation: "<strong>NaDES</strong> are composed of natural metabolites including organic acids (citric, malic), sugars (glucose, fructose), and amino acids (proline, betaine). These form eutectic mixtures with lower melting points than individual components, creating effective preservation systems.",
+                tags: ["NaDES", "natural-preservatives", "chemistry"]
+            },
+            {
+                id: 10,
+                category: "Natural Preservatives",
+                difficulty: 2,
+                relatedTask: "Study Design & Pricing",
+                question: "Which natural preservative mechanism involves disrupting microbial cell membranes?",
+                options: [
+                    "Chelation",
+                    "pH reduction",
+                    "Antimicrobial peptides and essential oils",
+                    "Water binding"
+                ],
+                correct: 2,
+                explanation: "<strong>Antimicrobial peptides and essential oils</strong> (like those from rosemary, oregano, and thyme) work by disrupting microbial cell membrane integrity. They insert into the lipid bilayer, causing ion leakage and cell death—a mechanism microbes struggle to develop resistance against.",
+                tags: ["natural-preservatives", "mechanism", "essential-oils"]
+            },
+            {
+                id: 11,
+                category: "Natural Preservatives",
+                difficulty: 3,
+                relatedTask: "Study Design & Pricing",
+                question: "In NaDES formulation, what is the significance of the hydrogen bond acceptor (HBA) to hydrogen bond donor (HBD) molar ratio?",
+                options: [
+                    "It only affects the color of the solution",
+                    "It determines the eutectic point and physical properties of the system",
+                    "It has no practical significance",
+                    "It only matters for patent applications"
+                ],
+                correct: 1,
+                explanation: "The <strong>HBA:HBD molar ratio</strong> is critical because it determines the eutectic point—the temperature and composition where the mixture has its lowest melting point. Optimal ratios (often 1:1 or 1:2) maximize the depression of melting point and create the most stable liquid systems.",
+                tags: ["NaDES", "chemistry", "formulation"]
+            },
+            {
+                id: 12,
+                category: "Natural Preservatives",
+                difficulty: 4,
+                relatedTask: "Study Design & Pricing",
+                question: "Why might a NaDES-based preservative system perform differently in a smoothie versus a clear juice?",
+                options: [
+                    "Smoothies are always more acidic",
+                    "Matrix effects: fiber, proteins, and particulates can bind or interfere with active components",
+                    "Clear juices contain more microorganisms",
+                    "There is no difference in performance"
+                ],
+                correct: 1,
+                explanation: "<strong>Matrix effects</strong> significantly impact preservative efficacy. In smoothies, fiber can physically shield microorganisms, proteins may bind antimicrobial compounds reducing bioavailability, and particulates create microenvironments with different conditions than the bulk liquid.",
+                tags: ["NaDES", "matrix-effects", "formulation"]
+            },
+            {
+                id: 13,
+                category: "Natural Preservatives",
+                difficulty: 5,
+                relatedTask: "Study Design & Pricing",
+                question: "When designing a study protocol that differs from Chefmaster's approach, which methodological differentiation provides the STRONGEST scientific novelty?",
+                options: [
+                    "Using different colored test tubes",
+                    "Implementing accelerated shelf-life testing with Arrhenius kinetic modeling",
+                    "Changing the laboratory location",
+                    "Using a different brand of pipettes"
+                ],
+                correct: 1,
+                explanation: "<strong>Accelerated shelf-life testing with Arrhenius modeling</strong> allows prediction of long-term stability from short-term data at elevated temperatures. This scientifically rigorous approach differentiates from standard real-time testing and provides predictive capability that adds significant value to study outcomes.",
+                tags: ["study-design", "methodology", "kinetics"]
+            },
+
+            // === CATEGORY: Study Design & Methodology ===
+            {
+                id: 14,
+                category: "Study Design",
+                difficulty: 1,
+                relatedTask: "Study Design & Pricing",
+                question: "What does COGS stand for in study pricing?",
+                options: [
+                    "Certified Organic Growth Standards",
+                    "Cost of Goods Sold",
+                    "Center of Gravitational Studies",
+                    "Compliance of Government Specifications"
+                ],
+                correct: 1,
+                explanation: "<strong>COGS (Cost of Goods Sold)</strong> includes all direct costs associated with producing the study: materials, reagents, consumables, and sample preparation. It's a fundamental component of pricing any scientific service.",
+                tags: ["business", "pricing", "fundamentals"]
+            },
+            {
+                id: 15,
+                category: "Study Design",
+                difficulty: 2,
+                relatedTask: "Study Design & Pricing",
+                question: "In a preservative efficacy study, what is the purpose of a 'positive control'?",
+                options: [
+                    "A sample with a known effective preservative to validate the test method",
+                    "A sample stored in optimal conditions",
+                    "The most expensive sample in the study",
+                    "A sample that is expected to fail"
+                ],
+                correct: 0,
+                explanation: "A <strong>positive control</strong> contains a known effective preservative system and validates that the test method is working correctly. If the positive control fails to show expected antimicrobial activity, it indicates problems with the test methodology itself.",
+                tags: ["study-design", "controls", "methodology"]
+            },
+            {
+                id: 16,
+                category: "Study Design",
+                difficulty: 3,
+                relatedTask: "Study Design & Pricing",
+                question: "When calculating labor costs for a 30-day preservative study, which activities typically consume the MOST technician time?",
+                options: [
+                    "Initial sample preparation",
+                    "Repeated sampling and microbiological plating at each time point",
+                    "Writing the final report",
+                    "Equipment calibration"
+                ],
+                correct: 1,
+                explanation: "<strong>Repeated sampling and plating</strong> at multiple time points (typically Day 0, 7, 14, 21, 28, and sometimes more) represents the bulk of labor. Each time point requires aseptic sampling, serial dilutions, plating on multiple media, incubation, and colony counting—multiplied across multiple replicates and formulations.",
+                tags: ["study-design", "labor", "pricing"]
+            },
+            {
+                id: 17,
+                category: "Study Design",
+                difficulty: 4,
+                relatedTask: "Study Design & Pricing",
+                question: "What statistical approach is MOST appropriate for analyzing preservative efficacy data with multiple time points and treatments?",
+                options: [
+                    "Simple t-test",
+                    "Repeated measures ANOVA with post-hoc comparisons",
+                    "Chi-square test",
+                    "Simple linear regression"
+                ],
+                correct: 1,
+                explanation: "<strong>Repeated measures ANOVA</strong> accounts for the correlation between measurements taken on the same samples over time. Post-hoc tests (like Tukey's HSD) then identify which specific treatments and time points differ significantly—essential for drawing valid conclusions about preservative performance.",
+                tags: ["statistics", "study-design", "analysis"]
+            },
+
+            // === CATEGORY: Client Communication (Client: Onboarding) ===
+            {
+                id: 18,
+                category: "Client Relations",
+                difficulty: 1,
+                relatedTask: "Onboarding: Ron & Kayla",
+                question: "What is cold-pressed juice, and why is it relevant to Ron's Coldpress account?",
+                options: [
+                    "Juice made by boiling fruits at high temperatures",
+                    "Juice extracted using hydraulic pressure without heat, preserving nutrients and enzymes",
+                    "Juice that has been frozen before packaging",
+                    "Juice made from concentrate"
+                ],
+                correct: 1,
+                explanation: "<strong>Cold-pressed juice</strong> uses hydraulic pressure to extract liquid without heat or oxidation, preserving heat-sensitive nutrients, enzymes, and flavors. This premium process requires effective preservation strategies since pasteurization isn't used.",
+                tags: ["cold-pressed", "client", "product-types"]
+            },
+            {
+                id: 19,
+                category: "Client Relations",
+                difficulty: 2,
+                relatedTask: "Onboarding: Ron & Kayla",
+                question: "When gathering requirements from clients like Ron and Kayla, what is the MOST important information to obtain first?",
+                options: [
+                    "Their favorite color for packaging",
+                    "Target shelf life, distribution channels, and current preservation challenges",
+                    "The CEO's birthday",
+                    "Their social media following"
+                ],
+                correct: 1,
+                explanation: "Understanding <strong>target shelf life, distribution channels, and current challenges</strong> allows you to design appropriate studies. Different distribution (refrigerated vs. ambient, retail vs. foodservice) and shelf life targets require fundamentally different preservation approaches.",
+                tags: ["client-relations", "requirements", "scoping"]
+            },
+            {
+                id: 20,
+                category: "Client Relations",
+                difficulty: 3,
+                relatedTask: "Onboarding: Ron & Kayla",
+                question: "A smoothie client wants 'clean label' preservation. What does this term specifically mean in the food industry?",
+                options: [
+                    "The label must be free of printing errors",
+                    "Using recognizable, natural-sounding ingredients instead of chemical-sounding additives",
+                    "The product contains no calories",
+                    "The packaging is recyclable"
+                ],
+                correct: 1,
+                explanation: "<strong>Clean label</strong> refers to products with simple, recognizable ingredients that consumers can understand. Instead of 'sodium benzoate,' clean label alternatives include 'cultured dextrose' or 'rosemary extract'—functionally similar but more consumer-friendly.",
+                tags: ["clean-label", "client", "trends"]
+            },
+
+            // === CATEGORY: Food Science Fundamentals ===
+            {
+                id: 21,
+                category: "Food Science",
+                difficulty: 1,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "What pH level is generally considered the threshold below which Clostridium botulinum cannot grow?",
+                options: [
+                    "pH 6.0",
+                    "pH 5.5",
+                    "pH 4.6",
+                    "pH 3.0"
+                ],
+                correct: 2,
+                explanation: "<strong>pH 4.6</strong> is the critical threshold—below this, C. botulinum spores cannot germinate and produce toxin. This is why acidic foods (most fruits, tomatoes, fermented products) have simpler preservation requirements than low-acid foods.",
+                tags: ["food-safety", "pH", "botulinum"]
+            },
+            {
+                id: 22,
+                category: "Food Science",
+                difficulty: 2,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "What is the purpose of adding citric acid to smoothie formulations beyond flavor?",
+                options: [
+                    "To increase sugar content",
+                    "To lower pH, chelate metals, and enhance preservative efficacy",
+                    "To add protein",
+                    "To increase viscosity"
+                ],
+                correct: 1,
+                explanation: "<strong>Citric acid</strong> serves multiple functions: lowering pH to inhibit microorganisms, chelating metal ions that catalyze oxidation, enhancing the efficacy of other preservatives (many work better at lower pH), and providing a pleasant tart flavor.",
+                tags: ["citric-acid", "pH", "multi-functional"]
+            },
+            {
+                id: 23,
+                category: "Food Science",
+                difficulty: 3,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "What is 'hurdle technology' in food preservation?",
+                options: [
+                    "A single strong preservative method",
+                    "Combining multiple mild preservation factors that together prevent microbial growth",
+                    "Physical barriers in packaging",
+                    "Athletic testing of food scientists"
+                ],
+                correct: 1,
+                explanation: "<strong>Hurdle technology</strong> combines multiple preservation factors (pH, water activity, temperature, preservatives, etc.), each at sub-lethal levels, creating cumulative 'hurdles' microorganisms cannot overcome. This achieves preservation while minimizing sensory impact.",
+                tags: ["hurdle-technology", "preservation", "strategy"]
+            },
+            {
+                id: 24,
+                category: "Food Science",
+                difficulty: 4,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "How does High Pressure Processing (HPP) achieve microbial inactivation without heat?",
+                options: [
+                    "By freezing the product",
+                    "By applying extreme pressure (400-600 MPa) that disrupts cell membranes and denatures proteins",
+                    "By using UV radiation",
+                    "By adding chemical preservatives under pressure"
+                ],
+                correct: 1,
+                explanation: "<strong>HPP</strong> applies 400-600 MPa pressure (4,000-6,000 atmospheres), which disrupts microbial cell membranes, denatures essential proteins, and inactivates enzymes—all without significant heat. This preserves heat-sensitive nutrients and flavors while achieving pasteurization-level safety.",
+                tags: ["HPP", "non-thermal", "technology"]
+            },
+            {
+                id: 25,
+                category: "Food Science",
+                difficulty: 5,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "In the context of antimicrobial activity, what is the Minimum Inhibitory Concentration (MIC)?",
+                options: [
+                    "The maximum amount of preservative allowed by law",
+                    "The lowest concentration of an antimicrobial that inhibits visible growth of a microorganism",
+                    "The concentration at which flavor is affected",
+                    "The cost-minimum concentration for production"
+                ],
+                correct: 1,
+                explanation: "<strong>MIC</strong> is the lowest concentration that prevents visible microbial growth under defined conditions. It's essential for formulation—using preservatives at or above their MIC against target organisms ensures efficacy while avoiding excessive (costly, potentially off-flavor-causing) concentrations.",
+                tags: ["MIC", "antimicrobial", "formulation"]
+            },
+
+            // === CATEGORY: Regulatory & Standards ===
+            {
+                id: 26,
+                category: "Regulatory",
+                difficulty: 2,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "Which U.S. agency primarily regulates preservatives in food products?",
+                options: [
+                    "EPA (Environmental Protection Agency)",
+                    "FDA (Food and Drug Administration)",
+                    "USDA (only for meat products)",
+                    "FTC (Federal Trade Commission)"
+                ],
+                correct: 1,
+                explanation: "The <strong>FDA</strong> regulates food additives including preservatives under the Federal Food, Drug, and Cosmetic Act. Preservatives must be GRAS (Generally Recognized as Safe) or have approved food additive petitions, with specified usage levels.",
+                tags: ["regulatory", "FDA", "compliance"]
+            },
+            {
+                id: 27,
+                category: "Regulatory",
+                difficulty: 3,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "What does 'GRAS' status mean for a food ingredient?",
+                options: [
+                    "Genetically Recombinant Agricultural Standard",
+                    "Generally Recognized as Safe—qualified experts agree it's safe under intended use",
+                    "Government Required Approval Status",
+                    "Grade A Regulatory Standard"
+                ],
+                correct: 1,
+                explanation: "<strong>GRAS (Generally Recognized as Safe)</strong> means qualified experts agree the substance is safe under its intended conditions of use, based on scientific evidence or history of safe use before 1958. GRAS substances don't require pre-market FDA approval.",
+                tags: ["GRAS", "regulatory", "safety"]
+            },
+
+            // === CATEGORY: Laboratory Techniques ===
+            {
+                id: 28,
+                category: "Lab Techniques",
+                difficulty: 2,
+                relatedTask: "Order Microbes (Preservative Study)",
+                question: "What is the purpose of serial dilution in microbiological analysis?",
+                options: [
+                    "To increase microbial concentration",
+                    "To reduce microbial numbers to countable levels (30-300 colonies per plate)",
+                    "To sterilize the sample",
+                    "To change the sample color"
+                ],
+                correct: 1,
+                explanation: "<strong>Serial dilution</strong> progressively reduces microbial concentration (typically 10-fold steps) to achieve countable colony numbers. Plates with 30-300 colonies provide statistically reliable counts—too few increases error, too many makes counting impossible.",
+                tags: ["lab-technique", "dilution", "counting"]
+            },
+            {
+                id: 29,
+                category: "Lab Techniques",
+                difficulty: 3,
+                relatedTask: "Order Microbes (Preservative Study)",
+                question: "When conducting preservative efficacy testing, why is aseptic technique critical during sampling?",
+                options: [
+                    "To keep the laboratory clean",
+                    "To prevent introducing contaminants that would confound results",
+                    "To satisfy OSHA requirements",
+                    "To reduce testing costs"
+                ],
+                correct: 1,
+                explanation: "<strong>Aseptic technique</strong> prevents external contamination from compromising results. Introducing environmental microbes during sampling would falsely inflate counts and could lead to incorrect conclusions about preservative failure or efficacy.",
+                tags: ["aseptic-technique", "lab-technique", "quality"]
+            },
+            {
+                id: 30,
+                category: "Lab Techniques",
+                difficulty: 4,
+                relatedTask: "Order Microbes (Preservative Study)",
+                question: "What selective media would you use to specifically enumerate yeasts and molds while suppressing bacterial growth?",
+                options: [
+                    "Nutrient Agar",
+                    "Potato Dextrose Agar (PDA) with chloramphenicol",
+                    "MacConkey Agar",
+                    "Blood Agar"
+                ],
+                correct: 1,
+                explanation: "<strong>PDA with chloramphenicol</strong> is the standard selective medium for yeasts and molds. The acidic pH and antibiotic chloramphenicol inhibit most bacteria while allowing fungal growth. This is essential for accurately assessing fungal contamination in products.",
+                tags: ["selective-media", "yeasts-molds", "lab-technique"]
+            }
+        ];
+
+        // Additional questions for deeper coverage (total 30+ for variety)
+        const additionalQuestions = [
+            {
+                id: 31,
+                category: "Natural Preservatives",
+                difficulty: 2,
+                relatedTask: "Study Design & Pricing",
+                question: "Which natural compound found in rosemary extract provides antimicrobial activity?",
+                options: [
+                    "Caffeine",
+                    "Carnosic acid and rosmarinic acid",
+                    "Ascorbic acid",
+                    "Sodium chloride"
+                ],
+                correct: 1,
+                explanation: "<strong>Carnosic acid and rosmarinic acid</strong> are the primary bioactive compounds in rosemary extract. They provide both antioxidant and antimicrobial properties, making rosemary extract a popular clean-label preservation option.",
+                tags: ["rosemary", "natural-preservatives", "bioactives"]
+            },
+            {
+                id: 32,
+                category: "Shelf Life",
+                difficulty: 3,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "What is the Q10 value in accelerated shelf life studies?",
+                options: [
+                    "The quality rating of the product",
+                    "The factor by which reaction rate increases for every 10°C temperature rise",
+                    "The questionnaire score for sensory evaluation",
+                    "The quantity of samples needed"
+                ],
+                correct: 1,
+                explanation: "The <strong>Q10 value</strong> indicates how much faster reactions proceed for every 10°C increase. For most food deterioration reactions, Q10 is 2-3, meaning spoilage occurs 2-3x faster at higher temperatures—enabling predictions from accelerated studies.",
+                tags: ["Q10", "accelerated-testing", "kinetics"]
+            },
+            {
+                id: 33,
+                category: "Study Design",
+                difficulty: 2,
+                relatedTask: "Study Design & Pricing",
+                question: "In a preservative study, what does 'inoculum level' refer to?",
+                options: [
+                    "The final microbial count",
+                    "The initial concentration of challenge microorganisms added to samples",
+                    "The preservative concentration",
+                    "The sample volume"
+                ],
+                correct: 1,
+                explanation: "The <strong>inoculum level</strong> is the starting concentration of microorganisms intentionally added. Standard challenge tests typically use 10⁵-10⁶ CFU/mL or CFU/g to represent worst-case contamination scenarios.",
+                tags: ["inoculum", "challenge-test", "methodology"]
+            },
+            {
+                id: 34,
+                category: "Food Science",
+                difficulty: 3,
+                relatedTask: "Market Standards & Shelf Life",
+                question: "Why is oxidation a concern for smoothie shelf life, and how do antioxidant preservatives help?",
+                options: [
+                    "Oxidation only affects packaging, not the product",
+                    "Oxidation causes off-flavors, color changes, and nutrient degradation; antioxidants donate electrons to neutralize free radicals",
+                    "Oxidation makes products safer",
+                    "Antioxidants increase microbial growth"
+                ],
+                correct: 1,
+                explanation: "<strong>Oxidation</strong> degrades lipids (causing rancid flavors), vitamins (especially A, C, E), and pigments (causing browning). Antioxidants like ascorbic acid and tocopherols donate electrons to neutralize reactive oxygen species, protecting product quality.",
+                tags: ["oxidation", "antioxidants", "quality"]
+            },
+            {
+                id: 35,
+                category: "Natural Preservatives",
+                difficulty: 4,
+                relatedTask: "Study Design & Pricing",
+                question: "What is 'synergistic preservation' and why is it valuable for natural preservative systems?",
+                options: [
+                    "Using a single preservative at high concentration",
+                    "Combining preservatives that together provide greater effect than the sum of individual effects",
+                    "Preserving products in synchronization",
+                    "A marketing term with no scientific meaning"
+                ],
+                correct: 1,
+                explanation: "<strong>Synergistic preservation</strong> means combined preservatives produce effects greater than additive—2+2=5. For example, citric acid + potassium sorbate work synergistically because acid increases sorbate's undissociated (active) form. This allows lower individual concentrations and cleaner labels.",
+                tags: ["synergy", "natural-preservatives", "formulation"]
+            }
+        ];
+
+        // Combine all questions
+        const allQuestions = [...questionDatabase, ...additionalQuestions];
+
+        // ==========================================
+        // ADAPTIVE ENGINE & QUIZ STATE
+        // ==========================================
+
+        class AdaptiveQuizEngine {
+            constructor() {
+                this.questions = [];
+                this.currentQuestionIndex = 0;
+                this.answers = [];
+                this.correctCount = 0;
+                this.incorrectCount = 0;
+                this.currentDifficulty = 3; // Start at moderate (1-5 scale)
+                this.difficultyHistory = [];
+                this.categoryPerformance = {};
+                this.streakCorrect = 0;
+                this.streakIncorrect = 0;
+                this.totalQuestions = 30;
+                this.usedQuestionIds = new Set();
+            }
+
+            initialize() {
+                this.questions = this.selectAdaptiveQuestions();
+                this.currentQuestionIndex = 0;
+                this.answers = [];
+                this.correctCount = 0;
+                this.incorrectCount = 0;
+                this.currentDifficulty = 3;
+                this.difficultyHistory = [3];
+                this.categoryPerformance = {};
+                this.streakCorrect = 0;
+                this.streakIncorrect = 0;
+                this.usedQuestionIds.clear();
+            }
+
+            selectAdaptiveQuestions() {
+                // Start with questions around difficulty 2-3
+                const selected = [];
+                const available = [...allQuestions].sort(() => Math.random() - 0.5);
+                
+                // Select initial questions weighted toward moderate difficulty
+                for (let i = 0; i < this.totalQuestions && available.length > 0; i++) {
+                    const targetDifficulty = i < 5 ? 2 : (i < 15 ? 3 : 4);
+                    
+                    // Find best matching question
+                    let bestIndex = 0;
+                    let bestDiff = Infinity;
+                    
+                    for (let j = 0; j < available.length; j++) {
+                        const diff = Math.abs(available[j].difficulty - targetDifficulty);
+                        if (diff < bestDiff && !this.usedQuestionIds.has(available[j].id)) {
+                            bestDiff = diff;
+                            bestIndex = j;
+                        }
+                    }
+                    
+                    const question = available.splice(bestIndex, 1)[0];
+                    this.usedQuestionIds.add(question.id);
+                    selected.push(question);
+                }
+                
+                return selected;
+            }
+
+            getCurrentQuestion() {
+                return this.questions[this.currentQuestionIndex];
+            }
+
+            submitAnswer(selectedIndex) {
+                const question = this.getCurrentQuestion();
+                const isCorrect = selectedIndex === question.correct;
+                
+                this.answers.push({
+                    questionId: question.id,
+                    selected: selectedIndex,
+                    correct: question.correct,
+                    isCorrect: isCorrect,
+                    difficulty: question.difficulty,
+                    category: question.category
+                });
+
+                if (isCorrect) {
+                    this.correctCount++;
+                    this.streakCorrect++;
+                    this.streakIncorrect = 0;
+                } else {
+                    this.incorrectCount++;
+                    this.streakIncorrect++;
+                    this.streakCorrect = 0;
+                }
+
+                // Track category performance
+                if (!this.categoryPerformance[question.category]) {
+                    this.categoryPerformance[question.category] = { correct: 0, total: 0 };
+                }
+                this.categoryPerformance[question.category].total++;
+                if (isCorrect) {
+                    this.categoryPerformance[question.category].correct++;
+                }
+
+                // Adapt difficulty
+                this.adaptDifficulty(isCorrect, question.difficulty);
+
+                return isCorrect;
+            }
+
+            adaptDifficulty(isCorrect, questionDifficulty) {
+                // Adaptive algorithm
+                if (isCorrect) {
+                    if (this.streakCorrect >= 3) {
+                        this.currentDifficulty = Math.min(5, this.currentDifficulty + 1);
+                    } else if (this.streakCorrect >= 2 && questionDifficulty >= this.currentDifficulty) {
+                        this.currentDifficulty = Math.min(5, this.currentDifficulty + 0.5);
+                    }
+                } else {
+                    if (this.streakIncorrect >= 2) {
+                        this.currentDifficulty = Math.max(1, this.currentDifficulty - 1);
+                    } else if (questionDifficulty <= this.currentDifficulty) {
+                        this.currentDifficulty = Math.max(1, this.currentDifficulty - 0.5);
+                    }
+                }
+
+                this.currentDifficulty = Math.round(this.currentDifficulty * 2) / 2; // Round to 0.5
+                this.difficultyHistory.push(this.currentDifficulty);
+
+                // Possibly swap upcoming question for one matching new difficulty
+                this.adjustUpcomingQuestions();
+            }
+
+            adjustUpcomingQuestions() {
+                // Try to adjust next question to match current difficulty
+                const remaining = this.questions.slice(this.currentQuestionIndex + 1);
+                const unusedFromPool = allQuestions.filter(q => !this.usedQuestionIds.has(q.id));
+                
+                if (remaining.length > 0 && unusedFromPool.length > 0) {
+                    const nextQuestion = remaining[0];
+                    const targetDiff = Math.round(this.currentDifficulty);
+                    
+                    // If next question is far from target, try to swap
+                    if (Math.abs(nextQuestion.difficulty - targetDiff) > 1) {
+                        const betterMatch = unusedFromPool.find(q => 
+                            Math.abs(q.difficulty - targetDiff) <= 1
+                        );
+                        
+                        if (betterMatch) {
+                            // Swap questions
+                            this.usedQuestionIds.delete(nextQuestion.id);
+                            this.usedQuestionIds.add(betterMatch.id);
+                            this.questions[this.currentQuestionIndex + 1] = betterMatch;
+                        }
+                    }
+                }
+            }
+
+            nextQuestion() {
+                this.currentQuestionIndex++;
+                return this.currentQuestionIndex < this.questions.length;
+            }
+
+            skipQuestion() {
+                // Mark as incorrect but don't penalize difficulty as harshly
+                this.answers.push({
+                    questionId: this.getCurrentQuestion().id,
+                    selected: -1,
+                    correct: this.getCurrentQuestion().correct,
+                    isCorrect: false,
+                    difficulty: this.getCurrentQuestion().difficulty,
+                    category: this.getCurrentQuestion().category,
+                    skipped: true
+                });
+                this.incorrectCount++;
+                
+                return this.nextQuestion();
+            }
+
+            isComplete() {
+                return this.currentQuestionIndex >= this.questions.length;
+            }
+
+            getProgress() {
+                return {
+                    current: this.currentQuestionIndex + 1,
+                    total: this.questions.length,
+                    percentage: ((this.currentQuestionIndex) / this.questions.length) * 100
+                };
+            }
+
+            getScore() {
+                const total = this.correctCount + this.incorrectCount;
+                return total > 0 ? Math.round((this.correctCount / total) * 100) : 0;
+            }
+
+            getDifficultyLevel() {
+                const levels = ['Beginner', 'Easy', 'Moderate', 'Advanced', 'Expert'];
+                return levels[Math.min(4, Math.max(0, Math.round(this.currentDifficulty) - 1))];
+            }
+
+            getGapAnalysis() {
+                const gaps = [];
+                
+                for (const [category, stats] of Object.entries(this.categoryPerformance)) {
+                    const accuracy = stats.total > 0 ? stats.correct / stats.total : 0;
+                    
+                    if (accuracy < 0.6 && stats.total >= 2) {
+                        gaps.push({
+                            category: category,
+                            accuracy: Math.round(accuracy * 100),
+                            missed: stats.total - stats.correct,
+                            suggestion: this.getSuggestionForCategory(category)
+                        });
+                    }
+                }
+                
+                return gaps.sort((a, b) => a.accuracy - b.accuracy);
+            }
+
+            getSuggestionForCategory(category) {
+                const suggestions = {
+                    'Microbiology': 'Review microbial challenge testing protocols and organism selection criteria. Focus on understanding CFU counting and log reduction calculations.',
+                    'Shelf Life': 'Study the factors affecting shelf life including pH, water activity, and temperature abuse. Review accelerated testing methodologies.',
+                    'Natural Preservatives': 'Deep dive into NaDES chemistry, essential oil mechanisms, and clean-label preservation strategies.',
+                    'Study Design': 'Review experimental design principles including controls, replication, and statistical analysis methods.',
+                    'Client Relations': 'Practice gathering technical requirements and translating client needs into study parameters.',
+                    'Food Science': 'Strengthen fundamentals of food chemistry, pH control, and hurdle technology concepts.',
+                    'Regulatory': 'Study FDA regulations, GRAS determination process, and labeling requirements.',
+                    'Lab Techniques': 'Practice aseptic technique and review selective media selection for different organism types.'
+                };
+                
+                return suggestions[category] || 'Review materials related to this topic area.';
+            }
+
+            getAssignments() {
+                const gaps = this.getGapAnalysis();
+                const assignments = [];
+                
+                // Generate assignments based on gaps
+                gaps.slice(0, 3).forEach((gap, index) => {
+                    assignments.push(this.generateAssignment(gap.category, index + 1));
+                });
+                
+                // Add a general review assignment if performance was moderate
+                if (this.getScore() < 85 && assignments.length < 3) {
+                    assignments.push({
+                        name: 'Comprehensive Review',
+                        difficulty: 'Moderate',
+                        description: 'Complete a written summary comparing natural vs. synthetic preservation approaches, including at least 3 specific examples of each with their mechanisms of action.'
+                    });
+                }
+                
+                return assignments;
+            }
+
+            generateAssignment(category, priority) {
+                const assignments = {
+                    'Microbiology': {
+                        name: `Microbiology Practical: Challenge Test Design`,
+                        difficulty: 'Hands-on',
+                        description: 'Design a challenge test protocol for a smoothie product. Include: organism selection rationale, inoculum preparation method, sampling schedule, and expected outcomes for pass/fail criteria.'
+                    },
+                    'Shelf Life': {
+                        name: 'Shelf Life Prediction Exercise',
+                        difficulty: 'Analytical',
+                        description: 'Using provided accelerated stability data, calculate predicted shelf life at 4°C using Arrhenius modeling. Document all assumptions and present confidence intervals.'
+                    },
+                    'Natural Preservatives': {
+                        name: 'NaDES Formulation Lab',
+                        difficulty: 'Laboratory',
+                        description: 'Prepare 3 different NaDES systems with varying HBA:HBD ratios. Document viscosity, clarity, and conduct basic antimicrobial screening against a yeast culture.'
+                    },
+                    'Study Design': {
+                        name: 'Protocol Development',
+                        difficulty: 'Technical Writing',
+                        description: 'Write a complete study protocol for the Still Labs natural preservative project, including objectives, methods, timeline, and budget breakdown.'
+                    },
+                    'Client Relations': {
+                        name: 'Client Requirements Document',
+                        difficulty: 'Communication',
+                        description: 'Create a technical requirements questionnaire for onboarding new beverage clients. Include questions about product type, target markets, and preservation goals.'
+                    },
+                    'Food Science': {
+                        name: 'Hurdle Technology Analysis',
+                        difficulty: 'Research',
+                        description: 'Research and present 5 commercial products that use hurdle technology. For each, identify at least 3 hurdles employed and explain their combined effect.'
+                    },
+                    'Regulatory': {
+                        name: 'GRAS Determination Review',
+                        difficulty: 'Regulatory',
+                        description: 'For a proposed new natural preservative, outline the steps required for GRAS self-determination. Include literature review requirements and safety assessment criteria.'
+                    },
+                    'Lab Techniques': {
+                        name: 'Aseptic Technique Validation',
+                        difficulty: 'Practical',
+                        description: 'Demonstrate proficiency in aseptic sampling by processing 10 mock samples with media fill verification. Document and correct any contamination events.'
+                    }
+                };
+                
+                return assignments[category] || {
+                    name: `${category} Review Assignment`,
+                    difficulty: 'Self-study',
+                    description: `Complete a comprehensive review of ${category.toLowerCase()} concepts and prepare a 1-page summary of key learnings.`
+                };
+            }
+
+            getAverageDifficulty() {
+                const sum = this.difficultyHistory.reduce((a, b) => a + b, 0);
+                return (sum / this.difficultyHistory.length).toFixed(1);
+            }
+        }
+
+        // ==========================================
+        // UI CONTROLLER
+        // ==========================================
+
+        class QuizUI {
+            constructor(engine) {
+                this.engine = engine;
+                this.selectedOption = null;
+                this.answered = false;
+                
+                this.bindElements();
+                this.bindEvents();
+            }
+
+            bindElements() {
+                // Screens
+                this.setupScreen = document.getElementById('setupScreen');
+                this.quizScreen = document.getElementById('quizScreen');
+                this.resultsScreen = document.getElementById('resultsScreen');
+                
+                // Setup
+                this.startQuizBtn = document.getElementById('startQuizBtn');
+                
+                // Quiz
+                this.progressFill = document.getElementById('progressFill');
+                this.correctCountEl = document.getElementById('correctCount');
+                this.incorrectCountEl = document.getElementById('incorrectCount');
+                this.currentScoreEl = document.getElementById('currentScore');
+                this.questionNumber = document.getElementById('questionNumber');
+                this.questionText = document.getElementById('questionText');
+                this.questionDifficulty = document.getElementById('questionDifficulty');
+                this.questionCategory = document.getElementById('questionCategory');
+                this.optionsContainer = document.getElementById('optionsContainer');
+                this.feedback = document.getElementById('feedback');
+                this.feedbackIcon = document.getElementById('feedbackIcon');
+                this.feedbackTitle = document.getElementById('feedbackTitle');
+                this.feedbackExplanation = document.getElementById('feedbackExplanation');
+                this.skipBtn = document.getElementById('skipBtn');
+                this.nextBtn = document.getElementById('nextBtn');
+                
+                // Difficulty indicators
+                this.diffDots = [
+                    document.getElementById('diff1'),
+                    document.getElementById('diff2'),
+                    document.getElementById('diff3'),
+                    document.getElementById('diff4'),
+                    document.getElementById('diff5')
+                ];
+                this.diffLabel = document.getElementById('diffLabel');
+                
+                // Results
+                this.finalScore = document.getElementById('finalScore');
+                this.totalCorrect = document.getElementById('totalCorrect');
+                this.totalIncorrect = document.getElementById('totalIncorrect');
+                this.avgDifficulty = document.getElementById('avgDifficulty');
+                this.gapsList = document.getElementById('gapsList');
+                this.assignmentsList = document.getElementById('assignmentsList');
+                this.retakeBtn = document.getElementById('retakeBtn');
+            }
+
+            bindEvents() {
+                this.startQuizBtn.addEventListener('click', () => this.startQuiz());
+                this.skipBtn.addEventListener('click', () => this.skipQuestion());
+                this.nextBtn.addEventListener('click', () => this.nextQuestion());
+                this.retakeBtn.addEventListener('click', () => this.retakeQuiz());
+            }
+
+            startQuiz() {
+                this.engine.initialize();
+                this.setupScreen.classList.add('hidden');
+                this.quizScreen.classList.remove('hidden');
+                this.displayQuestion();
+            }
+
+            displayQuestion() {
+                const question = this.engine.getCurrentQuestion();
+                const progress = this.engine.getProgress();
+                
+                this.selectedOption = null;
+                this.answered = false;
+                
+                // Update progress
+                this.progressFill.style.width = `${progress.percentage}%`;
+                this.questionNumber.textContent = `Question ${progress.current} of ${progress.total}`;
+                
+                // Update stats
+                this.correctCountEl.textContent = this.engine.correctCount;
+                this.incorrectCountEl.textContent = this.engine.incorrectCount;
+                this.currentScoreEl.textContent = `${this.engine.getScore()}%`;
+                
+                // Update difficulty indicator
+                this.updateDifficultyIndicator();
+                
+                // Display question
+                this.questionText.textContent = question.question;
+                this.questionDifficulty.textContent = this.getDifficultyLabel(question.difficulty);
+                this.questionCategory.textContent = question.category;
+                
+                // Display options
+                this.optionsContainer.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+                
+                question.options.forEach((option, index) => {
+                    const optionEl = document.createElement('div');
+                    optionEl.className = 'option';
+                    optionEl.innerHTML = `
+                        <div class="option-letter">${letters[index]}</div>
+                        <div class="option-text">${option}</div>
+                    `;
+                    optionEl.addEventListener('click', () => this.selectOption(index, optionEl));
+                    this.optionsContainer.appendChild(optionEl);
+                });
+                
+                // Reset buttons and feedback
+                this.feedback.classList.remove('show', 'correct', 'incorrect');
+                this.nextBtn.disabled = true;
+                this.skipBtn.disabled = false;
+            }
+
+            getDifficultyLabel(level) {
+                const labels = ['Fundamental', 'Intermediate', 'Advanced', 'Expert', 'Master'];
+                return labels[Math.min(4, Math.max(0, level - 1))];
+            }
+
+            updateDifficultyIndicator() {
+                const level = Math.round(this.engine.currentDifficulty);
+                
+                this.diffDots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index < level);
+                });
+                
+                this.diffLabel.textContent = this.engine.getDifficultyLevel();
+            }
+
+            selectOption(index, element) {
+                if (this.answered) return;
+                
+                // Remove previous selection
+                this.optionsContainer.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Select new option
+                element.classList.add('selected');
+                this.selectedOption = index;
+                
+                // Submit answer
+                this.submitAnswer();
+            }
+
+            submitAnswer() {
+                if (this.selectedOption === null) return;
+                
+                this.answered = true;
+                const question = this.engine.getCurrentQuestion();
+                const isCorrect = this.engine.submitAnswer(this.selectedOption);
+                
+                // Update option styles
+                const options = this.optionsContainer.querySelectorAll('.option');
+                options.forEach((opt, index) => {
+                    opt.classList.add('disabled');
+                    if (index === question.correct) {
+                        opt.classList.add('correct');
+                    } else if (index === this.selectedOption && !isCorrect) {
+                        opt.classList.add('incorrect');
+                    }
+                });
+                
+                // Show feedback
+                this.feedback.className = `feedback show ${isCorrect ? 'correct' : 'incorrect'}`;
+                this.feedbackIcon.textContent = isCorrect ? '✓' : '✗';
+                this.feedbackTitle.textContent = isCorrect ? 'Correct!' : 'Incorrect';
+                this.feedbackExplanation.innerHTML = question.explanation;
+                
+                // Update stats
+                this.correctCountEl.textContent = this.engine.correctCount;
+                this.incorrectCountEl.textContent = this.engine.incorrectCount;
+                this.currentScoreEl.textContent = `${this.engine.getScore()}%`;
+                
+                // Update difficulty indicator
+                this.updateDifficultyIndicator();
+                
+                // Enable next button
+                this.nextBtn.disabled = false;
+                this.skipBtn.disabled = true;
+            }
+
+            skipQuestion() {
+                this.engine.skipQuestion();
+                
+                if (this.engine.isComplete()) {
+                    this.showResults();
+                } else {
+                    this.displayQuestion();
+                }
+            }
+
+            nextQuestion() {
+                this.engine.nextQuestion();
+                
+                if (this.engine.isComplete()) {
+                    this.showResults();
+                } else {
+                    this.displayQuestion();
+                }
+            }
+
+            showResults() {
+                this.quizScreen.classList.add('hidden');
+                this.resultsScreen.classList.remove('hidden');
+                
+                // Update final stats
+                this.finalScore.textContent = `${this.engine.getScore()}%`;
+                this.totalCorrect.textContent = this.engine.correctCount;
+                this.totalIncorrect.textContent = this.engine.incorrectCount;
+                this.avgDifficulty.textContent = this.engine.getAverageDifficulty();
+                
+                // Display gaps
+                const gaps = this.engine.getGapAnalysis();
+                if (gaps.length > 0) {
+                    document.getElementById('gapAnalysis').classList.remove('hidden');
+                    this.gapsList.innerHTML = gaps.map(gap => `
+                        <div class="gap-item">
+                            <div class="gap-topic">${gap.category} (${gap.accuracy}% accuracy)</div>
+                            <div class="gap-suggestion">${gap.suggestion}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById('gapAnalysis').innerHTML = `
+                        <h3 class="gap-title" style="color: var(--success);">🎉 Excellent Performance!</h3>
+                        <p style="color: var(--text-secondary);">No significant knowledge gaps detected. You're well-prepared for the Still Labs natural preservative study!</p>
+                    `;
+                }
+                
+                // Display assignments
+                const assignments = this.engine.getAssignments();
+                if (assignments.length > 0) {
+                    this.assignmentsList.innerHTML = assignments.map(a => `
+                        <div class="assignment-item">
+                            <div class="assignment-header">
+                                <span class="assignment-name">${a.name}</span>
+                                <span class="assignment-difficulty">${a.difficulty}</span>
+                            </div>
+                            <div class="assignment-description">${a.description}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById('assignmentsSection').classList.add('hidden');
+                }
+            }
+
+            retakeQuiz() {
+                this.resultsScreen.classList.add('hidden');
+                this.engine.initialize();
+                this.quizScreen.classList.remove('hidden');
+                this.displayQuestion();
+            }
+        }
+
+        // ==========================================
+        // INITIALIZE APPLICATION
+        // ==========================================
+
+        const engine = new AdaptiveQuizEngine();
+        const ui = new QuizUI(engine);
+    </script>
+</body>
+</html>
